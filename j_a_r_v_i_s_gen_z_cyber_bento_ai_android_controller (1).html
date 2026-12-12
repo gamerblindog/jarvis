@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // Gen-Z Cyber-Bento Android OS Core</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'blob': 'blob 12s infinite alternate',
+                        'spin-slow': 'spin 16s linear infinite',
+                        'spin-reverse': 'spin-reverse 22s linear infinite',
+                        'float': 'float 5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(25px, -20px) scale(1.08)' },
+                            '100%': { transform: 'translate(-20px, 15px) scale(0.95)' },
+                        },
+                        'spin-reverse': {
+                            '0%': { transform: 'rotate(360deg)' },
+                            '100%': { transform: 'rotate(0deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-main: #07070D;
+            --accent-primary: #00F5D4;
+            --accent-secondary: #9B5DE5;
+            --accent-tertiary: #CCFF00;
+            --accent-hot: #FF2A85;
+            --card-bg: rgba(15, 16, 28, 0.68);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --card-glow: rgba(0, 245, 212, 0.12);
+        }
+
+        /* Theme 2: Acid Minimal */
+        body[data-theme="acid"] {
+            --bg-main: #090A08;
+            --accent-primary: #CCFF00;
+            --accent-secondary: #00F5D4;
+            --accent-tertiary: #FFFFFF;
+            --accent-hot: #FF4D00;
+            --card-bg: rgba(18, 20, 16, 0.75);
+            --card-border: rgba(204, 255, 0, 0.18);
+            --card-glow: rgba(204, 255, 0, 0.14);
+        }
+
+        /* Theme 3: Stark Hologram */
+        body[data-theme="stark"] {
+            --bg-main: #030914;
+            --accent-primary: #00E5FF;
+            --accent-secondary: #2979FF;
+            --accent-tertiary: #FFAB00;
+            --accent-hot: #FF1744;
+            --card-bg: rgba(7, 20, 40, 0.72);
+            --card-border: rgba(0, 229, 255, 0.22);
+            --card-glow: rgba(0, 229, 255, 0.16);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #F4F6FB;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease;
+        }
+
+        /* Frosted Bento Card */
+        .bento-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 35px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .bento-card:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 14px 40px -10px var(--card-glow), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Kinetic Plasma Orb */
+        .plasma-orb {
+            background: radial-gradient(circle at 35% 30%, var(--accent-primary), var(--accent-secondary) 62%, #090914 95%);
+            box-shadow: 0 0 45px var(--card-glow), inset 0 0 24px rgba(255, 255, 255, 0.35);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .orb-listening {
+            background: radial-gradient(circle at 35% 30%, #FF2A85, #FF9E00 65%, #120610 95%) !important;
+            box-shadow: 0 0 65px rgba(255, 42, 133, 0.7), inset 0 0 30px rgba(255, 255, 255, 0.6) !important;
+            transform: scale(1.07);
+        }
+        .orb-thinking {
+            background: radial-gradient(circle at 35% 30%, #9B5DE5, #00F5D4 70%, #07070D 95%) !important;
+            box-shadow: 0 0 60px rgba(155, 93, 229, 0.75) !important;
+        }
+        .orb-speaking {
+            background: radial-gradient(circle at 35% 30%, #CCFF00, #00F5D4 65%, #07070D 95%) !important;
+            box-shadow: 0 0 65px rgba(0, 245, 212, 0.8), inset 0 0 35px #ffffff !important;
+            transform: scale(1.05);
+        }
+
+        /* Gen-Z Custom Range Sliders */
+        input[type="range"].cyber-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].cyber-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid var(--accent-primary);
+            box-shadow: 0 0 12px var(--accent-primary);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].cyber-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body data-theme="cyber" class="min-h-screen flex flex-col justify-between relative selection:bg-teal-400/30 selection:text-teal-200">
+
+    <!-- Ambient Background Aura Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-purple-600/20 blur-[120px] animate-blob"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-teal-400/15 blur-[130px] animate-blob" style="animation-delay: 3s;"></div>
+        <div class="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-pink-600/15 blur-[130px] animate-blob" style="animation-delay: 6s;"></div>
+    </div>
+
+    <!-- Custom Non-Blocking Pill Toast -->
+    <div id="hudToast" class="fixed top-4 right-4 z-50 transform translate-x-[130%] transition-transform duration-300 max-w-xs sm:max-w-sm">
+        <div class="bento-card rounded-2xl px-4 py-3 flex items-center gap-3 border-teal-400/40 shadow-2xl">
+            <div id="hudToastBadge" class="w-8 h-8 rounded-xl bg-teal-400/15 text-teal-300 flex items-center justify-center shrink-0">
+                <i id="hudToastIcon" class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <div id="hudToastTitle" class="font-display font-bold text-xs tracking-wide text-white uppercase">SYSTEM SYNC</div>
+                <div id="hudToastMsg" class="text-xs text-slate-300 mt-0.5">Command executed.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP GLASS HEADER -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#07070D]/75 backdrop-blur-xl">
+        <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Status -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-400 via-purple-500 to-pink-500 p-[1.5px] shadow-lg shadow-purple-500/20">
+                    <div class="w-full h-full rounded-[14px] bg-[#0B0C14] flex items-center justify-center">
+                        <i class="fa-solid fa-atom text-teal-300 text-lg animate-spin-slow"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">J.A.R.V.I.S.</h1>
+                        <span class="px-2.5 py-0.5 text-[10px] font-mono font-semibold rounded-full bg-teal-400/15 text-teal-300 border border-teal-400/30">
+                            OS 15 • NEURAL
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-400">HYPER-DEVICE AUTOMATION & VOICE CORE</p>
+                </div>
+            </div>
+
+            <!-- Theme Switcher Pill -->
+            <div class="flex items-center bg-white/5 border border-white/10 rounded-full p-1 gap-1">
+                <button onclick="setTheme('cyber')" id="themeBtn-cyber"
+                    class="px-3 py-1 rounded-full text-xs font-display font-semibold bg-white text-slate-950 transition cursor-pointer">
+                    Cyber Aura
+                </button>
+                <button onclick="setTheme('acid')" id="themeBtn-acid"
+                    class="px-3 py-1 rounded-full text-xs font-display font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                    Acid Minimal
+                </button>
+                <button onclick="setTheme('stark')" id="themeBtn-stark"
+                    class="px-3 py-1 rounded-full text-xs font-display font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                    Stark Holo
+                </button>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2">
+                <button id="toggleVoiceOutputBtn" onclick="toggleVoiceOutput()"
+                    class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-slate-200 flex items-center gap-2 transition cursor-pointer">
+                    <i id="voiceOutputIcon" class="fa-solid fa-volume-high text-teal-300"></i>
+                    <span id="voiceOutputLabel" class="hidden sm:inline">TTS: ON</span>
+                </button>
+
+                <button onclick="openKotlinModal()"
+                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-400 to-purple-500 hover:opacity-95 text-slate-950 font-display font-bold text-xs tracking-wide flex items-center gap-2 shadow-lg shadow-teal-500/20 transition cursor-pointer">
+                    <i class="fa-brands fa-android text-sm"></i>
+                    <span>ANDROID KOTLIN CODE</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN 12-COLUMN GEN-Z BENTO GRID -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- COLUMN 1 (5 Cols): AI PLASMA CORE + VOICE/TEXT CHAT + GEN-Z PROMPT CHIPS -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- BENTO 1: AI PLASMA ORB & VOICE TRIGGER -->
+            <div class="bento-card rounded-3xl p-5 flex flex-col items-center relative overflow-hidden">
+                <div class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                    <span id="coreStatusPill" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-teal-300">
+                        <span id="coreStatusDot" class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                        <span id="coreStatusText">READY // TAP ORB TO SPEAK</span>
+                    </span>
+                    <span id="liveClock" class="text-slate-400">--:--</span>
+                </div>
+
+                <!-- Interactive Morphing Orb + Canvas Waveform -->
+                <div class="relative w-48 h-48 sm:w-52 sm:h-52 my-1 flex items-center justify-center">
+                    <canvas id="visualizerCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+                    <button id="micCoreBtn" onclick="toggleSpeechRecognition()" title="Tap to Speak with J.A.R.V.I.S."
+                        class="plasma-orb relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center text-white cursor-pointer active:scale-95">
+                        <i id="micIcon" class="fa-solid fa-microphone text-2xl sm:text-3xl drop-shadow"></i>
+                        <span id="micLabel" class="font-mono text-[10px] font-bold tracking-widest mt-1.5 uppercase">SPEAK</span>
+                    </button>
+                </div>
+
+                <!-- Live Speech Transcript -->
+                <div class="min-h-[22px] text-center">
+                    <p id="interimTranscriptText" class="text-xs font-mono text-amber-300 italic"></p>
+                </div>
+
+                <!-- Gen-Z Quick Automation Chips -->
+                <div class="w-full mt-3 pt-3 border-t border-white/10">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-wand-magic-sparkles text-purple-400 mr-1"></i> ONE-TAP VIBE & DEVICE MACROS</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="runPresetCommand('Dim brightness to 25% and turn on Eye Comfort')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-sun text-amber-300 text-[11px]"></i> Dim 25% + Eye Care
+                        </button>
+                        <button onclick="runPresetCommand('Turn off mobile data and connect Wi-Fi')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-wifi text-teal-300 text-[11px]"></i> Wi-Fi On / 5G Off
+                        </button>
+                        <button onclick="runPresetCommand('Activate Bedtime mode: DND on, brightness 10%, battery saver on')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-moon text-purple-300 text-[11px]"></i> Bedtime Mode
+                        </button>
+                        <button onclick="runPresetCommand('Turn on Personal Hotspot and Flashlight')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-tower-broadcast text-pink-400 text-[11px]"></i> Hotspot + Torch
+                        </button>
+                        <button onclick="runPresetCommand('WhatsApp Rahul saying pulling up in 5 mins')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-xs"></i> Ping Rahul
+                        </button>
+                        <button onclick="runPresetCommand('Open Spotify and set media volume to 85%')"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-brands fa-spotify text-emerald-400 text-xs"></i> Spotify 85% Vol
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BENTO 2: NEURAL CHAT & COMMAND CONSOLE -->
+            <div class="bento-card rounded-3xl p-4 flex-1 flex flex-col min-h-[290px]">
+                <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                        <h2 class="font-display font-bold text-xs tracking-wider text-slate-200 uppercase">NEURAL FEED</h2>
+                    </div>
+                    <button onclick="clearChatLog()" class="text-[11px] font-mono text-slate-400 hover:text-white transition cursor-pointer">
+                        CLEAR
+                    </button>
+                </div>
+
+                <div id="chatFeed" class="flex-1 overflow-y-auto space-y-3 pr-1 max-h-[260px]">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-teal-400/15 border border-teal-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-robot text-teal-300 text-xs"></i>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-200 max-w-[90%]">
+                            <div class="font-mono text-[10px] text-teal-300 mb-1">J.A.R.V.I.S. // ONLINE</div>
+                            <p>Systems online, boss. Tell me to adjust screen brightness, switch Wi-Fi or 5G mobile data, toggle Airplane mode, launch apps, or send a message—I’ll execute it immediately.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="handleFormSubmit(event)" class="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
+                    <button type="button" onclick="toggleSpeechRecognition()"
+                        class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-teal-300 flex items-center justify-center shrink-0 transition cursor-pointer">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <input id="commandInput" type="text" autocomplete="off"
+                        placeholder="e.g. 'Bro lower brightness to 30% and kill mobile data'..."
+                        class="flex-1 bg-black/40 border border-white/10 focus:border-teal-400/60 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-display font-bold text-xs tracking-wide transition shrink-0 cursor-pointer">
+                        SEND
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- COLUMN 2 (4 Cols): ADVANCED ANDROID HARDWARE CONTROL CENTER (BRIGHTNESS, WI-FI, 5G, SOUND) -->
+        <section class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- BENTO 3: DISPLAY & BRIGHTNESS ENGINE -->
+            <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center">
+                            <i class="fa-solid fa-sun text-xs"></i>
+                        </div>
+                        <h2 class="font-display font-bold text-sm text-white">Display & Brightness</h2>
+                    </div>
+                    <span id="brightnessBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300">
+                        70%
+                    </span>
+                </div>
+
+                <!-- Interactive Brightness Slider -->
+                <div class="flex items-center gap-3 my-3">
+                    <i class="fa-regular fa-sun text-slate-400 text-xs"></i>
+                    <input id="brightnessSlider" type="range" min="5" max="100" value="70"
+                        oninput="handleSliderBrightness(this.value)"
+                        class="cyber-slider flex-1">
+                    <i class="fa-solid fa-sun text-amber-300 text-sm"></i>
+                </div>
+
+                <!-- Display Mode Pills -->
+                <div class="grid grid-cols-3 gap-2 mt-3">
+                    <button id="btnAutoBrightness" onclick="toggleHardwareFlag('autoBrightness')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-left transition cursor-pointer">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="fa-solid fa-wand-sparkles text-xs text-slate-400" id="iconAutoBrightness"></i>
+                            <span class="text-[9px] font-mono text-slate-400" id="stateAutoBrightness">OFF</span>
+                        </div>
+                        <div class="text-[11px] font-display font-semibold text-slate-200">Auto-Dim</div>
+                    </button>
+
+                    <button id="btnEyeComfort" onclick="toggleHardwareFlag('eyeComfort')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-left transition cursor-pointer">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="fa-solid fa-eye text-xs text-slate-400" id="iconEyeComfort"></i>
+                            <span class="text-[9px] font-mono text-slate-400" id="stateEyeComfort">OFF</span>
+                        </div>
+                        <div class="text-[11px] font-display font-semibold text-slate-200">Eye Care</div>
+                    </button>
+
+                    <button id="btnDarkMode" onclick="toggleHardwareFlag('darkMode')"
+                        class="p-2.5 rounded-2xl bg-purple-500/20 border border-purple-400/40 text-left transition cursor-pointer">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="fa-solid fa-circle-half-stroke text-xs text-purple-300" id="iconDarkMode"></i>
+                            <span class="text-[9px] font-mono text-purple-300" id="stateDarkMode">ON</span>
+                        </div>
+                        <div class="text-[11px] font-display font-semibold text-white">Dark UI</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BENTO 4: CONNECTIVITY MATRIX (WI-FI + MOBILE DATA 5G + BT + AIRPLANE) -->
+            <div class="bento-card rounded-3xl p-5 flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-xl bg-teal-400/15 text-teal-300 flex items-center justify-center">
+                            <i class="fa-solid fa-satellite-dish text-xs"></i>
+                        </div>
+                        <h2 class="font-display font-bold text-sm text-white">Connectivity Matrix</h2>
+                    </div>
+                    <span id="networkSpeedTag" class="font-mono text-[10px] text-teal-300 bg-teal-400/10 px-2 py-0.5 rounded-full">
+                        ↓ 342 Mbps
+                    </span>
+                </div>
+
+                <!-- Wi-Fi & Mobile Data Dual Cards -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Wi-Fi Card -->
+                    <div id="cardWifi" onclick="toggleHardwareFlag('wifi')"
+                        class="p-3 rounded-2xl bg-teal-400/15 border border-teal-400/40 cursor-pointer transition select-none">
+                        <div class="flex items-center justify-between mb-2">
+                            <i id="iconWifi" class="fa-solid fa-wifi text-base text-teal-300"></i>
+                            <span id="badgeWifi" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-teal-400 text-slate-950">ON</span>
+                        </div>
+                        <div class="font-display font-bold text-xs text-white">Wi-Fi 6E</div>
+                        <div id="wifiSsidLabel" class="text-[11px] font-mono text-teal-200/80 truncate mt-0.5">JioFiber_5G</div>
+                    </div>
+
+                    <!-- Mobile Data Card -->
+                    <div id="cardMobileData" onclick="toggleHardwareFlag('mobileData')"
+                        class="p-3 rounded-2xl bg-purple-500/15 border border-purple-400/40 cursor-pointer transition select-none">
+                        <div class="flex items-center justify-between mb-2">
+                            <i id="iconMobileData" class="fa-solid fa-arrow-right-arrow-left rotate-90 text-base text-purple-300"></i>
+                            <span id="badgeMobileData" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-400 text-slate-950">5G+</span>
+                        </div>
+                        <div class="font-display font-bold text-xs text-white">Mobile Data</div>
+                        <div id="mobileDataSub" class="text-[11px] font-mono text-purple-200/80 truncate mt-0.5">Jio True5G • 1.8GB</div>
+                    </div>
+                </div>
+
+                <!-- Wi-Fi Network Quick Switcher -->
+                <div class="bg-black/30 border border-white/5 rounded-2xl p-2.5">
+                    <div class="text-[10px] font-mono text-slate-400 mb-1.5 flex items-center justify-between">
+                        <span>AVAILABLE WI-FI NODES</span>
+                        <span class="text-teal-400">TAP TO SWITCH</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="switchWifiNetwork('JioFiber_5G')"
+                            class="wifi-net-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-teal-400/20 text-teal-200 border border-teal-400/40 cursor-pointer">
+                            <i class="fa-solid fa-wifi mr-1 text-[10px]"></i>JioFiber_5G
+                        </button>
+                        <button onclick="switchWifiNetwork('Stark_Mesh_6E')"
+                            class="wifi-net-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 cursor-pointer">
+                            Stark_Mesh_6E
+                        </button>
+                        <button onclick="switchWifiNetwork('Campus_WiFi')"
+                            class="wifi-net-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 cursor-pointer">
+                            Campus_WiFi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Secondary Radios: Bluetooth, Hotspot, Airplane Mode, GPS -->
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <button id="tileBluetooth" onclick="toggleHardwareFlag('bluetooth')"
+                        class="p-2.5 rounded-2xl bg-blue-500/20 border border-blue-400/40 text-blue-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                        <i class="fa-brands fa-bluetooth-b text-xs"></i>
+                        <span class="text-[10px] font-mono">BT 5.4</span>
+                    </button>
+                    <button id="tileHotspot" onclick="toggleHardwareFlag('hotspot')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-400 flex flex-col items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-tower-broadcast text-xs"></i>
+                        <span class="text-[10px] font-mono">HOTSPOT</span>
+                    </button>
+                    <button id="tileAirplane" onclick="toggleHardwareFlag('airplane')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-400 flex flex-col items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-plane text-xs"></i>
+                        <span class="text-[10px] font-mono">FLIGHT</span>
+                    </button>
+                    <button id="tileGps" onclick="toggleHardwareFlag('gps')"
+                        class="p-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-location-dot text-xs"></i>
+                        <span class="text-[10px] font-mono">GPS</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BENTO 5: SOUND, VOLUME & HARDWARE UTILITIES -->
+            <div class="bento-card rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-xl bg-pink-500/15 text-pink-300 flex items-center justify-center">
+                            <i class="fa-solid fa-sliders text-xs"></i>
+                        </div>
+                        <h2 class="font-display font-bold text-sm text-white">Sound & Hardware</h2>
+                    </div>
+                    <span id="volumeBadge" class="font-mono text-xs font-bold text-pink-300">VOL 75%</span>
+                </div>
+
+                <!-- Media Volume Slider -->
+                <div class="flex items-center gap-3 mb-3.5">
+                    <i class="fa-solid fa-volume-low text-slate-400 text-xs"></i>
+                    <input id="volumeSlider" type="range" min="0" max="100" value="75"
+                        oninput="handleSliderVolume(this.value)"
+                        class="cyber-slider flex-1">
+                    <i class="fa-solid fa-volume-high text-pink-300 text-xs"></i>
+                </div>
+
+                <!-- Flashlight, DND & Battery Saver Pills -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="tileFlashlight" onclick="toggleHardwareFlag('flashlight')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center gap-2 text-xs font-display font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                        <span>Torch</span>
+                    </button>
+                    <button id="tileDnd" onclick="toggleHardwareFlag('dnd')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center gap-2 text-xs font-display font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-ban text-rose-400"></i>
+                        <span>DND</span>
+                    </button>
+                    <button id="tileBatterySaver" onclick="toggleHardwareFlag('batterySaver')"
+                        class="p-2.5 rounded-2xl bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center gap-2 text-xs font-display font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-leaf text-emerald-400"></i>
+                        <span>Eco</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMN 3 (3 Cols): LIVE ANDROID 15 DEVICE TWIN + SYSTEM API PIPELINE -->
+        <aside class="lg:col-span-3 flex flex-col gap-5">
+
+            <!-- BENTO 6: REAL-TIME ANDROID 15 PHONE TWIN -->
+            <div class="bento-card rounded-3xl p-4 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between mb-2.5">
+                    <span class="font-display font-bold text-xs text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-brands fa-android text-emerald-400"></i> LIVE DEVICE TWIN
+                    </span>
+                    <span class="text-[10px] font-mono text-emerald-400">● SYNCED</span>
+                </div>
+
+                <!-- Realistic Android 15 Bezel Frame -->
+                <div id="phoneFrame" class="w-full max-w-[270px] rounded-[34px] bg-[#0B0D16] border-[3px] border-white/15 p-3 shadow-2xl relative overflow-hidden transition-all duration-300">
+                    
+                    <!-- Flashlight Beam Overlay -->
+                    <div id="flashlightBeamOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-amber-200/35 via-amber-100/10 to-transparent pointer-events-none z-20"></div>
+
+                    <!-- Eye Comfort Warm Tint Overlay -->
+                    <div id="eyeComfortOverlay" class="hidden absolute inset-0 bg-amber-500/20 mix-blend-multiply pointer-events-none z-20"></div>
+
+                    <!-- Dynamic Brightness Dimmer Overlay -->
+                    <div id="screenDimOverlay" class="absolute inset-0 bg-black pointer-events-none z-10 transition-opacity duration-200" style="opacity: 0.15;"></div>
+
+                    <!-- Punch-Hole Camera & Status Bar -->
+                    <div class="relative z-30 flex items-center justify-between text-[10px] font-mono text-slate-300 px-1 pb-2">
+                        <span id="phoneClock">19:28</span>
+                        <!-- Dynamic Pill Island -->
+                        <div id="dynamicIsland" class="px-2.5 py-0.5 rounded-full bg-black border border-white/15 text-[9px] text-teal-300 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+                            <span id="islandLabel">JARVIS</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i id="phoneIconFlight" class="fa-solid fa-plane text-amber-400 hidden"></i>
+                            <i id="phoneIconWifi" class="fa-solid fa-wifi text-teal-300"></i>
+                            <span id="phoneIcon5G" class="text-[9px] font-bold text-purple-300">5G</span>
+                            <span id="phoneBatteryText" class="text-emerald-400">86%</span>
+                        </div>
+                    </div>
+
+                    <!-- Phone Screen Viewport -->
+                    <div id="phoneWallpaper" class="relative z-30 rounded-2xl bg-gradient-to-br from-indigo-950 via-[#0E1122] to-purple-950 border border-white/10 p-3 min-h-[235px] flex flex-col justify-between transition-colors duration-300">
+                        
+                        <!-- Active Action / App Card -->
+                        <div id="phoneScreenCard" class="bg-black/45 backdrop-blur-md border border-white/10 rounded-2xl p-3 text-center my-auto">
+                            <div class="w-10 h-10 rounded-2xl bg-teal-400/15 border border-teal-400/30 flex items-center justify-center mx-auto mb-2">
+                                <i class="fa-solid fa-microchip text-teal-300 text-base"></i>
+                            </div>
+                            <div class="font-display font-bold text-xs text-white">Android 15 Ready</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">All system intents & accessibility nodes active</div>
+                        </div>
+
+                        <!-- Bottom Quick App Dock inside Phone -->
+                        <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-white/10 text-center">
+                            <button onclick="runPresetCommand('Call Mom')" class="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition cursor-pointer" title="Dialer">
+                                <i class="fa-solid fa-phone text-xs"></i>
+                            </button>
+                            <button onclick="runPresetCommand('Open WhatsApp')" class="p-1.5 rounded-xl bg-green-500/20 text-green-300 hover:bg-green-500/30 transition cursor-pointer" title="WhatsApp">
+                                <i class="fa-brands fa-whatsapp text-xs"></i>
+                            </button>
+                            <button onclick="runPresetCommand('Open YouTube')" class="p-1.5 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition cursor-pointer" title="YouTube">
+                                <i class="fa-brands fa-youtube text-xs"></i>
+                            </button>
+                            <button onclick="runPresetCommand('Open Camera')" class="p-1.5 rounded-xl bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 transition cursor-pointer" title="Camera">
+                                <i class="fa-solid fa-camera text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BENTO 7: ANDROID API EXECUTION TRACE -->
+            <div class="bento-card rounded-3xl p-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-white/10">
+                    <span class="font-display font-bold text-xs text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-terminal text-amber-300"></i> ANDROID API LOG
+                    </span>
+                    <span class="text-[10px] font-mono text-slate-400">SDK 35</span>
+                </div>
+
+                <div id="apiTraceFeed" class="flex-1 overflow-y-auto space-y-1.5 font-mono text-[10px] max-h-[195px] pr-1">
+                    <div class="p-2 rounded-xl bg-black/40 border border-white/5 text-slate-400">
+                        <span class="text-teal-300">[INIT]</span> Settings.System & ConnectivityManager bound.
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- NATIVE ANDROID STUDIO (KOTLIN) CODE VAULT MODAL -->
+    <div id="kotlinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bento-card rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden border-white/20 shadow-2xl">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-black/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                        <i class="fa-brands fa-android text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-white">NATIVE ANDROID KOTLIN SOURCE VAULT</h3>
+                        <p class="text-xs text-slate-400">Real Android 10–15 APIs for Brightness, Wi-Fi/5G Panels, Flashlight, DND & Accessibility</p>
+                    </div>
+                </div>
+                <button onclick="closeKotlinModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Code Tabs -->
+            <div class="px-5 pt-3 bg-black/50 border-b border-white/10 flex flex-wrap gap-2">
+                <button onclick="switchCodeTab('systemController')" id="tab-systemController"
+                    class="px-3 py-1.5 rounded-t-xl text-xs font-mono bg-teal-400/20 text-teal-300 border-t border-x border-teal-400/40 cursor-pointer">
+                    JarvisSystemController.kt
+                </button>
+                <button onclick="switchCodeTab('mainActivity')" id="tab-mainActivity"
+                    class="px-3 py-1.5 rounded-t-xl text-xs font-mono bg-white/5 text-slate-400 hover:text-white cursor-pointer">
+                    JarvisAssistantActivity.kt
+                </button>
+                <button onclick="switchCodeTab('accessibility')" id="tab-accessibility"
+                    class="px-3 py-1.5 rounded-t-xl text-xs font-mono bg-white/5 text-slate-400 hover:text-white cursor-pointer">
+                    JarvisAccessibilityService.kt
+                </button>
+                <button onclick="switchCodeTab('manifest')" id="tab-manifest"
+                    class="px-3 py-1.5 rounded-t-xl text-xs font-mono bg-white/5 text-slate-400 hover:text-white cursor-pointer">
+                    AndroidManifest.xml
+                </button>
+            </div>
+
+            <div class="p-4 bg-[#06070C] flex-1 overflow-y-auto relative">
+                <button onclick="copyKotlinCode()"
+                    class="sticky top-0 float-right px-3.5 py-1.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-display font-bold text-xs shadow-lg flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    <span id="copyBtnText">COPY KOTLIN</span>
+                </button>
+                <pre id="kotlinCodeContainer" class="font-mono text-xs text-slate-200 leading-relaxed whitespace-pre-wrap pt-1"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DEVICE STATE & THEME ENGINE
+        // =========================================================================
+        const apiKey = ""; // Runtime-injected Gemini API Key
+        const GEMINI_MODEL = "gemini-2.5-flash";
+
+        const device = {
+            brightness: 70,
+            autoBrightness: false,
+            eyeComfort: false,
+            darkMode: true,
+            wifi: true,
+            wifiSsid: "JioFiber_5G",
+            mobileData: true,
+            bluetooth: true,
+            hotspot: false,
+            airplane: false,
+            gps: true,
+            volume: 75,
+            flashlight: false,
+            dnd: false,
+            batterySaver: false,
+            battery: 86,
+            voiceEnabled: true,
+            isListening: false,
+            isSpeaking: false
+        };
+
+        const chatHistory = [];
+
+        function setTheme(themeName) {
+            document.body.setAttribute('data-theme', themeName);
+            ['cyber', 'acid', 'stark'].forEach(t => {
+                const btn = document.getElementById(`themeBtn-${t}`);
+                if (t === themeName) {
+                    btn.className = 'px-3 py-1 rounded-full text-xs font-display font-semibold bg-white text-slate-950 transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1 rounded-full text-xs font-display font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                }
+            });
+            showToast('THEME SHIFT', `HUD visual matrix switched to ${themeName.toUpperCase()}.`);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hhmm = now.toTimeString().slice(0, 5);
+            document.getElementById('liveClock').textContent = hhmm + ' IST';
+            document.getElementById('phoneClock').textContent = hhmm;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function showToast(title, msg) {
+            const toast = document.getElementById('hudToast');
+            document.getElementById('hudToastTitle').textContent = title;
+            document.getElementById('hudToastMsg').textContent = msg;
+            toast.classList.remove('translate-x-[130%]');
+            setTimeout(() => toast.classList.add('translate-x-[130%]'), 3000);
+        }
+
+        function logApiCall(tag, detail) {
+            const feed = document.getElementById('apiTraceFeed');
+            const row = document.createElement('div');
+            row.className = 'p-2 rounded-xl bg-black/45 border border-white/5 text-slate-300';
+            row.innerHTML = `<span class="text-teal-300 font-bold">[${tag}]</span> ${detail}`;
+            feed.appendChild(row);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        // =========================================================================
+        // 2. HARDWARE CONTROLS & LIVE ANDROID 15 TWIN SYNC
+        // =========================================================================
+        function syncAllHardwareUI() {
+            // 1. Brightness & Display Overlays
+            document.getElementById('brightnessSlider').value = device.brightness;
+            document.getElementById('brightnessBadge').textContent = `${device.brightness}%`;
+            // Dimmer opacity: 100% brightness = 0 opacity, 5% brightness = 0.65 opacity
+            const dimOpacity = ((100 - device.brightness) / 100) * 0.68;
+            document.getElementById('screenDimOverlay').style.opacity = dimOpacity.toFixed(2);
+
+            // Auto-Brightness, Eye Comfort, Dark Mode pills
+            updateSmallPill('AutoBrightness', device.autoBrightness, 'amber');
+            updateSmallPill('EyeComfort', device.eyeComfort, 'amber');
+            updateSmallPill('DarkMode', device.darkMode, 'purple');
+
+            document.getElementById('eyeComfortOverlay').classList.toggle('hidden', !device.eyeComfort);
+            const wallpaper = document.getElementById('phoneWallpaper');
+            wallpaper.className = device.darkMode
+                ? 'relative z-30 rounded-2xl bg-gradient-to-br from-indigo-950 via-[#0E1122] to-purple-950 border border-white/10 p-3 min-h-[235px] flex flex-col justify-between transition-colors duration-300'
+                : 'relative z-30 rounded-2xl bg-gradient-to-br from-sky-200 via-indigo-100 to-purple-200 border border-white/40 p-3 min-h-[235px] flex flex-col justify-between transition-colors duration-300';
+
+            // 2. Wi-Fi Card & Status Bar
+            const cardWifi = document.getElementById('cardWifi');
+            const badgeWifi = document.getElementById('badgeWifi');
+            if (device.wifi) {
+                cardWifi.className = 'p-3 rounded-2xl bg-teal-400/15 border border-teal-400/40 cursor-pointer transition select-none';
+                badgeWifi.textContent = 'ON';
+                badgeWifi.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-teal-400 text-slate-950';
+                document.getElementById('wifiSsidLabel').textContent = device.wifiSsid;
+                document.getElementById('phoneIconWifi').classList.remove('hidden');
+            } else {
+                cardWifi.className = 'p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer transition select-none opacity-70';
+                badgeWifi.textContent = 'OFF';
+                badgeWifi.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-400';
+                document.getElementById('wifiSsidLabel').textContent = 'Disconnected';
+                document.getElementById('phoneIconWifi').classList.add('hidden');
+            }
+
+            // 3. Mobile Data Card & Status Bar
+            const cardData = document.getElementById('cardMobileData');
+            const badgeData = document.getElementById('badgeMobileData');
+            if (device.mobileData) {
+                cardData.className = 'p-3 rounded-2xl bg-purple-500/15 border border-purple-400/40 cursor-pointer transition select-none';
+                badgeData.textContent = '5G+';
+                badgeData.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-400 text-slate-950';
+                document.getElementById('mobileDataSub').textContent = 'Jio True5G • 1.8GB';
+                document.getElementById('phoneIcon5G').classList.remove('hidden');
+            } else {
+                cardData.className = 'p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer transition select-none opacity-70';
+                badgeData.textContent = 'OFF';
+                badgeData.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-400';
+                document.getElementById('mobileDataSub').textContent = 'Data Paused';
+                document.getElementById('phoneIcon5G').classList.add('hidden');
+            }
+
+            // Network speed pill
+            const speedTag = document.getElementById('networkSpeedTag');
+            if (device.airplane) {
+                speedTag.textContent = 'FLIGHT MODE';
+            } else if (device.wifi) {
+                speedTag.textContent = '↓ 342 Mbps';
+            } else if (device.mobileData) {
+                speedTag.textContent = '↓ 188 Mbps (5G)';
+            } else {
+                speedTag.textContent = 'OFFLINE';
+            }
+
+            // 4. Secondary Radio Tiles
+            setRadioTile('tileBluetooth', device.bluetooth, 'bg-blue-500/20 border-blue-400/40 text-blue-300');
+            setRadioTile('tileHotspot', device.hotspot, 'bg-pink-500/20 border-pink-400/40 text-pink-300');
+            setRadioTile('tileAirplane', device.airplane, 'bg-amber-500/20 border-amber-400/40 text-amber-300');
+            setRadioTile('tileGps', device.gps, 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300');
+            document.getElementById('phoneIconFlight').classList.toggle('hidden', !device.airplane);
+
+            // 5. Volume, Torch, DND, Battery Saver
+            document.getElementById('volumeSlider').value = device.volume;
+            document.getElementById('volumeBadge').textContent = `VOL ${device.volume}%`;
+
+            setRadioTile('tileFlashlight', device.flashlight, 'bg-amber-400/20 border-amber-400/50 text-amber-200');
+            document.getElementById('flashlightBeamOverlay').classList.toggle('hidden', !device.flashlight);
+
+            setRadioTile('tileDnd', device.dnd, 'bg-rose-500/20 border-rose-400/50 text-rose-200');
+            setRadioTile('tileBatterySaver', device.batterySaver, 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200');
+
+            const batText = document.getElementById('phoneBatteryText');
+            batText.textContent = `${device.battery}%`;
+            batText.className = device.batterySaver ? 'text-amber-300 font-bold' : 'text-emerald-400';
+        }
+
+        function updateSmallPill(suffix, isOn, color) {
+            const btn = document.getElementById(`btn${suffix}`);
+            const state = document.getElementById(`state${suffix}`);
+            if (isOn) {
+                btn.className = `p-2.5 rounded-2xl bg-${color}-500/20 border border-${color}-400/40 text-left transition cursor-pointer`;
+                state.textContent = 'ON';
+                state.className = `text-[9px] font-mono text-${color}-300 font-bold`;
+            } else {
+                btn.className = 'p-2.5 rounded-2xl bg-white/5 border border-white/10 text-left transition cursor-pointer';
+                state.textContent = 'OFF';
+                state.className = 'text-[9px] font-mono text-slate-400';
+            }
+        }
+
+        function setRadioTile(id, isOn, activeClasses) {
+            const el = document.getElementById(id);
+            const base = el.className.includes('flex-col')
+                ? 'p-2.5 rounded-2xl flex flex-col items-center gap-1 transition cursor-pointer border '
+                : 'p-2.5 rounded-2xl flex items-center justify-center gap-2 text-xs font-display font-semibold transition cursor-pointer border ';
+            el.className = base + (isOn ? activeClasses : 'bg-white/5 border-white/10 text-slate-400');
+        }
+
+        function handleSliderBrightness(val) {
+            device.brightness = parseInt(val, 10);
+            device.autoBrightness = false;
+            syncAllHardwareUI();
+            logApiCall('DISPLAY', `Settings.System.SCREEN_BRIGHTNESS = ${Math.round((device.brightness / 100) * 255)} (${device.brightness}%)`);
+        }
+
+        function handleSliderVolume(val) {
+            device.volume = parseInt(val, 10);
+            syncAllHardwareUI();
+            logApiCall('AUDIO', `AudioManager.setStreamVolume(STREAM_MUSIC, ${device.volume}%)`);
+        }
+
+        function switchWifiNetwork(ssid) {
+            device.airplane = false;
+            device.wifi = true;
+            device.wifiSsid = ssid;
+            document.querySelectorAll('.wifi-net-btn').forEach(btn => {
+                if (btn.textContent.includes(ssid)) {
+                    btn.className = 'wifi-net-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-teal-400/20 text-teal-200 border border-teal-400/40 cursor-pointer';
+                } else {
+                    btn.className = 'wifi-net-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 cursor-pointer';
+                }
+            });
+            syncAllHardwareUI();
+            updatePhoneScreenCard('fa-wifi', 'teal', `Connected to ${ssid}`, 'Wi-Fi 6E • WPA3 Secured');
+            logApiCall('WIFI_MGR', `WifiNetworkSpecifier connected to "${ssid}"`);
+        }
+
+        function toggleHardwareFlag(flag) {
+            device[flag] = !device[flag];
+
+            // Realistic Android OS radio interdependence
+            if (flag === 'airplane' && device.airplane) {
+                device.wifi = false;
+                device.mobileData = false;
+                device.bluetooth = false;
+                device.hotspot = false;
+                logApiCall('AIRPLANE', 'All wireless transceivers suspended');
+            } else if ((flag === 'wifi' || flag === 'mobileData') && device[flag]) {
+                device.airplane = false;
+            }
+            if (flag === 'hotspot' && device.hotspot) {
+                device.airplane = false;
+                device.wifi = false; // Standard Android tethering disables client Wi-Fi
+            }
+
+            syncAllHardwareUI();
+            logApiCall(flag.toUpperCase(), `State set to ${device[flag] ? 'ENABLED' : 'DISABLED'}`);
+        }
+
+        function updatePhoneScreenCard(iconClass, color, title, subtitle) {
+            const card = document.getElementById('phoneScreenCard');
+            const island = document.getElementById('islandLabel');
+            island.textContent = title.slice(0, 12).toUpperCase();
+            card.innerHTML = `
+                <div class="w-10 h-10 rounded-2xl bg-${color}-400/20 border border-${color}-400/40 flex items-center justify-center mx-auto mb-2 animate-float">
+                    <i class="fa-solid ${iconClass} text-${color}-300 text-base"></i>
+                </div>
+                <div class="font-display font-bold text-xs text-white">${escapeHtml(title)}</div>
+                <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(subtitle)}</div>
+            `;
+        }
+
+        // =========================================================================
+        // 3. PLASMA VISUALIZER & SPEECH RECOGNITION / TTS
+        // =========================================================================
+        const canvas = document.getElementById('visualizerCanvas');
+        const ctx = canvas.getContext('2d');
+        let phase = 0;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawWaveform() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const baseR = Math.min(cx, cy) * 0.62;
+            const active = device.isListening || device.isSpeaking;
+            phase += active ? 0.16 : 0.035;
+
+            const bars = 44;
+            for (let i = 0; i < bars; i++) {
+                const angle = (i / bars) * Math.PI * 2;
+                const amp = active
+                    ? Math.sin(phase + i * 0.5) * 11 + Math.cos(phase * 1.5 - i * 0.3) * 8 + 12
+                    : Math.sin(phase + i * 0.3) * 3 + 4;
+
+                const x1 = cx + Math.cos(angle) * baseR;
+                const y1 = cy + Math.sin(angle) * baseR;
+                const x2 = cx + Math.cos(angle) * (baseR + amp);
+                const y2 = cy + Math.sin(angle) * (baseR + amp);
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = device.isListening
+                    ? 'rgba(255, 42, 133, 0.85)'
+                    : 'rgba(0, 245, 212, 0.75)';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+            requestAnimationFrame(drawWaveform);
+        }
+        requestAnimationFrame(drawWaveform);
+
+        function setOrbState(mode) {
+            const orb = document.getElementById('micCoreBtn');
+            const text = document.getElementById('coreStatusText');
+            const dot = document.getElementById('coreStatusDot');
+            const label = document.getElementById('micLabel');
+
+            orb.classList.remove('orb-listening', 'orb-thinking', 'orb-speaking');
+            device.isListening = mode === 'listening';
+            device.isSpeaking = mode === 'speaking';
+
+            if (mode === 'listening') {
+                orb.classList.add('orb-listening');
+                text.textContent = 'LISTENING // SPEAK NOW';
+                dot.className = 'w-2 h-2 rounded-full bg-pink-500 animate-ping';
+                label.textContent = 'LISTENING';
+            } else if (mode === 'thinking') {
+                orb.classList.add('orb-thinking');
+                text.textContent = 'PARSING // NEURAL INTENT';
+                dot.className = 'w-2 h-2 rounded-full bg-purple-400 animate-ping';
+                label.textContent = 'THINKING';
+            } else if (mode === 'speaking') {
+                orb.classList.add('orb-speaking');
+                text.textContent = 'SPEAKING // J.A.R.V.I.S.';
+                dot.className = 'w-2 h-2 rounded-full bg-lime-300 animate-pulse';
+                label.textContent = 'ACTIVE';
+            } else {
+                text.textContent = 'READY // TAP ORB TO SPEAK';
+                dot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
+                label.textContent = 'SPEAK';
+            }
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                setOrbState('listening');
+                document.getElementById('interimTranscriptText').textContent = 'Listening...';
+            };
+            recognition.onresult = (e) => {
+                let interim = '';
+                let finalTxt = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript;
+                    else interim += e.results[i][0].transcript;
+                }
+                document.getElementById('interimTranscriptText').textContent = finalTxt || interim;
+                if (finalTxt.trim()) {
+                    setTimeout(() => document.getElementById('interimTranscriptText').textContent = '', 1000);
+                    processUserCommand(finalTxt.trim());
+                }
+            };
+            recognition.onerror = () => {
+                setOrbState('idle');
+                document.getElementById('interimTranscriptText').textContent = '';
+            };
+            recognition.onend = () => {
+                if (device.isListening) setOrbState('idle');
+            };
+        }
+
+        function toggleSpeechRecognition() {
+            if (!recognition) {
+                showToast('VOICE INPUT', 'Use the text command bar below in this browser.');
+                document.getElementById('commandInput').focus();
+                return;
+            }
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (device.isListening) {
+                recognition.stop();
+                setOrbState('idle');
+            } else {
+                try { recognition.start(); } catch (e) { setOrbState('idle'); }
+            }
+        }
+
+        function toggleVoiceOutput() {
+            device.voiceEnabled = !device.voiceEnabled;
+            document.getElementById('voiceOutputLabel').textContent = device.voiceEnabled ? 'TTS: ON' : 'TTS: OFF';
+            document.getElementById('voiceOutputIcon').className = device.voiceEnabled
+                ? 'fa-solid fa-volume-high text-teal-300'
+                : 'fa-solid fa-volume-xmark text-slate-500';
+            if (!device.voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+
+        function speakJarvis(text) {
+            if (!device.voiceEnabled || !('speechSynthesis' in window)) {
+                setOrbState('idle');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, ''));
+            const voices = window.speechSynthesis.getVoices();
+            const ukVoice = voices.find(v => v.lang.includes('en-GB')) || voices.find(v => v.lang.includes('en-US'));
+            if (ukVoice) utter.voice = ukVoice;
+            utter.rate = 1.04;
+            utter.pitch = 0.95;
+            utter.onstart = () => setOrbState('speaking');
+            utter.onend = () => setOrbState('idle');
+            utter.onerror = () => setOrbState('idle');
+            window.speechSynthesis.speak(utter);
+        }
+
+        // =========================================================================
+        // 4. GEMINI API FUNCTION CALLING & MULTI-ACTION ANDROID AUTOMATION
+        // =========================================================================
+        const jarvisTools = [{
+            functionDeclarations: [
+                {
+                    name: "configure_device_hardware",
+                    description: "Adjust Android hardware settings including screen brightness (0-100), auto-brightness, eye comfort night light, dark mode, Wi-Fi, mobile data (5G), Bluetooth, Personal Hotspot, Airplane mode, GPS, Flashlight, DND, Battery Saver, or Media Volume (0-100). Can change multiple settings at once.",
+                    parameters: {
+                        type: "OBJECT",
+                        properties: {
+                            brightness: { type: "NUMBER", description: "Brightness percentage from 5 to 100" },
+                            auto_brightness: { type: "BOOLEAN" },
+                            eye_comfort: { type: "BOOLEAN" },
+                            dark_mode: { type: "BOOLEAN" },
+                            wifi: { type: "BOOLEAN" },
+                            wifi_ssid: { type: "STRING", description: "Optional Wi-Fi network name to connect to" },
+                            mobile_data: { type: "BOOLEAN" },
+                            bluetooth: { type: "BOOLEAN" },
+                            hotspot: { type: "BOOLEAN" },
+                            airplane: { type: "BOOLEAN" },
+                            gps: { type: "BOOLEAN" },
+                            flashlight: { type: "BOOLEAN" },
+                            dnd: { type: "BOOLEAN" },
+                            battery_saver: { type: "BOOLEAN" },
+                            volume: { type: "NUMBER", description: "Media volume percentage 0 to 100" }
+                        }
+                    }
+                },
+                {
+                    name: "execute_app_or_comms",
+                    description: "Launch an Android app (YouTube, Spotify, WhatsApp, Camera, Maps, Settings), make a phone call, send a WhatsApp message, or set an alarm.",
+                    parameters: {
+                        type: "OBJECT",
+                        properties: {
+                            action_type: { type: "STRING", description: "'open_app', 'call', 'whatsapp', or 'alarm'" },
+                            target: { type: "STRING", description: "App name, contact name, or alarm time" },
+                            payload: { type: "STRING", description: "Optional message text, search query, or alarm label" }
+                        },
+                        required: ["action_type", "target"]
+                    }
+                }
+            ]
+        }];
+
+        const SYSTEM_PROMPT = `You are J.A.R.V.I.S., a sleek, ultra-capable Gen-Z & Tony Stark-inspired AI assistant embedded in the user's Android 15 phone.
+- Understand natural language and Gen-Z slang effortlessly (e.g., "bro dim the screen it's blinding me" -> brightness: 20, eye_comfort: true; "kill mobile data and hop on wifi" -> mobile_data: false, wifi: true; "bedtime mode" -> dnd: true, brightness: 10, battery_saver: true, eye_comfort: true).
+- Always invoke the appropriate tool function(s) when the user asks to control phone settings, apps, calls, messages, or alarms.
+- Keep spoken responses crisp, smart, witty, and under 2 sentences with zero markdown.`;
+
+        function applyHardwareArgs(args) {
+            const changes = [];
+            if (typeof args.brightness === 'number') {
+                device.brightness = Math.max(5, Math.min(100, Math.round(args.brightness)));
+                device.autoBrightness = false;
+                changes.push(`Brightness ${device.brightness}%`);
+                logApiCall('DISPLAY', `SCREEN_BRIGHTNESS -> ${device.brightness}%`);
+            }
+            if (typeof args.auto_brightness === 'boolean') {
+                device.autoBrightness = args.auto_brightness;
+                changes.push(`Auto-Dim ${args.auto_brightness ? 'ON' : 'OFF'}`);
+            }
+            if (typeof args.eye_comfort === 'boolean') {
+                device.eyeComfort = args.eye_comfort;
+                changes.push(`Eye Comfort ${args.eye_comfort ? 'ON' : 'OFF'}`);
+                logApiCall('DISPLAY', `NIGHT_DISPLAY_ACTIVATED -> ${args.eye_comfort}`);
+            }
+            if (typeof args.dark_mode === 'boolean') {
+                device.darkMode = args.dark_mode;
+                changes.push(`Dark UI ${args.dark_mode ? 'ON' : 'OFF'}`);
+            }
+            if (typeof args.airplane === 'boolean') {
+                device.airplane = args.airplane;
+                if (args.airplane) {
+                    device.wifi = false;
+                    device.mobileData = false;
+                    device.bluetooth = false;
+                    device.hotspot = false;
+                }
+                changes.push(`Airplane Mode ${args.airplane ? 'ON' : 'OFF'}`);
+                logApiCall('RADIO', `AIRPLANE_MODE_ON -> ${args.airplane}`);
+            }
+            if (typeof args.wifi === 'boolean') {
+                device.wifi = args.wifi;
+                if (args.wifi) device.airplane = false;
+                changes.push(`Wi-Fi ${args.wifi ? 'ON' : 'OFF'}`);
+                logApiCall('WIFI_MGR', `setWifiEnabled(${args.wifi})`);
+            }
+            if (args.wifi_ssid) {
+                switchWifiNetwork(args.wifi_ssid);
+                changes.push(`Wi-Fi -> ${args.wifi_ssid}`);
+            }
+            if (typeof args.mobile_data === 'boolean') {
+                device.mobileData = args.mobile_data;
+                if (args.mobile_data) device.airplane = false;
+                changes.push(`5G Data ${args.mobile_data ? 'ON' : 'OFF'}`);
+                logApiCall('TELEPHONY', `setDataEnabled(${args.mobile_data})`);
+            }
+            if (typeof args.bluetooth === 'boolean') {
+                device.bluetooth = args.bluetooth;
+                if (args.bluetooth) device.airplane = false;
+                changes.push(`Bluetooth ${args.bluetooth ? 'ON' : 'OFF'}`);
+                logApiCall('BT_ADAPTER', `BluetoothAdapter -> ${args.bluetooth}`);
+            }
+            if (typeof args.hotspot === 'boolean') {
+                device.hotspot = args.hotspot;
+                if (args.hotspot) { device.airplane = false; device.wifi = false; }
+                changes.push(`Hotspot ${args.hotspot ? 'ON' : 'OFF'}`);
+                logApiCall('TETHERING', `startTethering(TETHERING_WIFI, ${args.hotspot})`);
+            }
+            if (typeof args.gps === 'boolean') {
+                device.gps = args.gps;
+                changes.push(`GPS ${args.gps ? 'ON' : 'OFF'}`);
+            }
+            if (typeof args.flashlight === 'boolean') {
+                device.flashlight = args.flashlight;
+                changes.push(`Flashlight ${args.flashlight ? 'ON' : 'OFF'}`);
+                logApiCall('CAMERA2', `setTorchMode("0", ${args.flashlight})`);
+            }
+            if (typeof args.dnd === 'boolean') {
+                device.dnd = args.dnd;
+                changes.push(`DND ${args.dnd ? 'ON' : 'OFF'}`);
+                logApiCall('NOTIF_MGR', `INTERRUPTION_FILTER_${args.dnd ? 'NONE' : 'ALL'}`);
+            }
+            if (typeof args.battery_saver === 'boolean') {
+                device.batterySaver = args.battery_saver;
+                changes.push(`Battery Saver ${args.battery_saver ? 'ON' : 'OFF'}`);
+                logApiCall('POWER_MGR', `setPowerSaveModeEnabled(${args.battery_saver})`);
+            }
+            if (typeof args.volume === 'number') {
+                device.volume = Math.max(0, Math.min(100, Math.round(args.volume)));
+                changes.push(`Volume ${device.volume}%`);
+                logApiCall('AUDIO_MGR', `STREAM_MUSIC -> ${device.volume}%`);
+            }
+
+            syncAllHardwareUI();
+            const summary = changes.join(' • ') || 'System parameters synced';
+            updatePhoneScreenCard('fa-sliders', 'teal', 'Hardware Updated', summary);
+            return { status: 'success', updated: changes };
+        }
+
+        function applyAppOrCommsArgs(args) {
+            const { action_type, target, payload } = args;
+            if (action_type === 'call') {
+                updatePhoneScreenCard('fa-phone-volume', 'emerald', `Calling ${target}`, 'VoLTE HD • Speaker Active');
+                logApiCall('DIALER', `Intent.ACTION_CALL -> tel:${target}`);
+            } else if (action_type === 'whatsapp') {
+                updatePhoneScreenCard('fa-comment-dots', 'emerald', `WhatsApp -> ${target}`, payload || 'Message sent');
+                logApiCall('ACCESSIBILITY', `Auto-sent WhatsApp to ${target}`);
+            } else if (action_type === 'alarm') {
+                updatePhoneScreenCard('fa-alarm-clock', 'amber', `Alarm: ${target}`, payload || 'J.A.R.V.I.S. Wake');
+                logApiCall('CLOCK', `AlarmClock.ACTION_SET_ALARM -> ${target}`);
+            } else {
+                updatePhoneScreenCard('fa-rocket', 'purple', `Launched ${target}`, payload ? `Query: ${payload}` : 'Foreground Activity');
+                logApiCall('PKG_MGR', `launchIntentForPackage("${target}")`);
+            }
+            return { status: 'success', action: action_type, target };
+        }
+
+        async function callGeminiWithRetry(payload, retries = 3) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (e) {
+                    if (attempt === retries) throw e;
+                    await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                }
+            }
+        }
+
+        function appendChat(sender, text, badge = null) {
+            const feed = document.getElementById('chatFeed');
+            const div = document.createElement('div');
+            if (sender === 'user') {
+                div.className = 'flex items-start justify-end gap-2.5';
+                div.innerHTML = `
+                    <div class="bg-teal-400/15 border border-teal-400/30 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm text-teal-50 max-w-[85%]">
+                        <p>${escapeHtml(text)}</p>
+                    </div>
+                `;
+            } else {
+                div.className = 'flex items-start gap-2.5';
+                const badgeHtml = badge
+                    ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 mb-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-mono text-purple-200">
+                         <i class="fa-solid fa-bolt text-[9px]"></i> ${escapeHtml(badge)}
+                       </div>`
+                    : '';
+                div.innerHTML = `
+                    <div class="w-7 h-7 rounded-xl bg-teal-400/15 border border-teal-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-robot text-teal-300 text-xs"></i>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-200 max-w-[90%]">
+                        ${badgeHtml}
+                        <p>${escapeHtml(text)}</p>
+                    </div>
+                `;
+            }
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        async function processUserCommand(userText) {
+            if (!userText) return;
+            appendChat('user', userText);
+            setOrbState('thinking');
+
+            chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+            try {
+                const payload = {
+                    contents: chatHistory,
+                    tools: jarvisTools,
+                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+                };
+
+                const data = await callGeminiWithRetry(payload);
+                const modelContent = data?.candidates?.[0]?.content;
+                if (!modelContent?.parts) throw new Error('Empty model response');
+
+                chatHistory.push(modelContent);
+                const fnCalls = modelContent.parts.filter(p => p.functionCall);
+
+                if (fnCalls.length > 0) {
+                    const toolResponses = [];
+                    const badges = [];
+
+                    for (const part of fnCalls) {
+                        const { name, args } = part.functionCall;
+                        let resultObj = {};
+                        if (name === 'configure_device_hardware') {
+                            resultObj = applyHardwareArgs(args || {});
+                            badges.push('HARDWARE SYNC');
+                        } else if (name === 'execute_app_or_comms') {
+                            resultObj = applyAppOrCommsArgs(args || {});
+                            badges.push((args?.target || 'ACTION').toUpperCase());
+                        }
+                        toolResponses.push({
+                            functionResponse: { name, response: resultObj }
+                        });
+                    }
+
+                    chatHistory.push({ role: 'user', parts: toolResponses });
+                    const followUp = await callGeminiWithRetry({
+                        contents: chatHistory,
+                        tools: jarvisTools,
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
+                    });
+                    const finalContent = followUp?.candidates?.[0]?.content;
+                    if (finalContent) chatHistory.push(finalContent);
+
+                    const reply = finalContent?.parts?.find(p => p.text)?.text || 'Done, boss. Device parameters updated.';
+                    appendChat('jarvis', reply, badges.join(' + '));
+                    speakJarvis(reply);
+                } else {
+                    const reply = modelContent.parts.find(p => p.text)?.text || 'Ready whenever you are, boss.';
+                    appendChat('jarvis', reply);
+                    speakJarvis(reply);
+                }
+            } catch (err) {
+                const fallback = runSmartLocalParser(userText);
+                appendChat('jarvis', fallback.reply, fallback.badge);
+                speakJarvis(fallback.reply);
+            }
+        }
+
+        // Intelligent local parser fallback so every hardware/app command works offline too
+        function runSmartLocalParser(text) {
+            const lower = text.toLowerCase();
+            const hwArgs = {};
+            let triggered = false;
+
+            // Brightness
+            const brightMatch = lower.match(/brightness\s*(?:to|at)?\s*(\d+)/) || lower.match(/dim\s*(?:to|at)?\s*(\d+)/);
+            if (brightMatch) { hwArgs.brightness = parseInt(brightMatch[1], 10); triggered = true; }
+            else if (lower.includes('dim') || lower.includes('lower brightness')) { hwArgs.brightness = 25; triggered = true; }
+            else if (lower.includes('max brightness') || lower.includes('full brightness')) { hwArgs.brightness = 100; triggered = true; }
+
+            // Volume
+            const volMatch = lower.match(/volume\s*(?:to|at)?\s*(\d+)/);
+            if (volMatch) { hwArgs.volume = parseInt(volMatch[1], 10); triggered = true; }
+
+            // Eye Comfort / Bedtime
+            if (lower.includes('eye comfort') || lower.includes('eye care') || lower.includes('night light')) {
+                hwArgs.eye_comfort = !lower.includes('off'); triggered = true;
+            }
+            if (lower.includes('bedtime')) {
+                hwArgs.dnd = true; hwArgs.brightness = 10; hwArgs.battery_saver = true; hwArgs.eye_comfort = true; triggered = true;
+            }
+
+            // Wi-Fi & Mobile Data
+            if (lower.includes('wi-fi') || lower.includes('wifi')) {
+                hwArgs.wifi = !(lower.includes('off') || lower.includes('disable') || lower.includes('kill wifi'));
+                triggered = true;
+            }
+            if (lower.includes('mobile data') || lower.includes('5g') || lower.includes('cellular')) {
+                hwArgs.mobile_data = !(lower.includes('off') || lower.includes('disable') || lower.includes('kill mobile'));
+                triggered = true;
+            }
+
+            // Hotspot, Airplane, Bluetooth, Flashlight, DND
+            if (lower.includes('hotspot')) { hwArgs.hotspot = !lower.includes('off'); triggered = true; }
+            if (lower.includes('airplane') || lower.includes('flight mode')) { hwArgs.airplane = !lower.includes('off'); triggered = true; }
+            if (lower.includes('bluetooth')) { hwArgs.bluetooth = !lower.includes('off'); triggered = true; }
+            if (lower.includes('flashlight') || lower.includes('torch')) { hwArgs.flashlight = !lower.includes('off'); triggered = true; }
+            if (lower.includes('dnd') || lower.includes('do not disturb')) { hwArgs.dnd = !lower.includes('off'); triggered = true; }
+
+            if (triggered) {
+                const res = applyHardwareArgs(hwArgs);
+                return { reply: `Updated ${res.updated.join(', ')} for you, boss.`, badge: 'HARDWARE SYNC' };
+            }
+
+            // Apps / Comms
+            if (lower.includes('whatsapp')) {
+                applyAppOrCommsArgs({ action_type: 'whatsapp', target: 'Rahul', payload: 'Pulling up in 5 mins' });
+                return { reply: 'WhatsApp message dispatched, boss.', badge: 'WHATSAPP' };
+            }
+            if (lower.includes('call')) {
+                const who = text.replace(/.*call\s+/i, '').trim() || 'Mom';
+                applyAppOrCommsArgs({ action_type: 'call', target: who });
+                return { reply: `Dialing ${who} right now.`, badge: 'DIALER' };
+            }
+            if (lower.includes('open') || lower.includes('spotify') || lower.includes('youtube')) {
+                const app = lower.includes('spotify') ? 'Spotify' : lower.includes('youtube') ? 'YouTube' : 'Camera';
+                applyAppOrCommsArgs({ action_type: 'open_app', target: app });
+                return { reply: `Launching ${app} now, boss.`, badge: app.toUpperCase() };
+            }
+
+            return { reply: 'Online and ready, boss. Try asking me to change brightness, toggle Wi-Fi or 5G, or launch an app.', badge: null };
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('commandInput');
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = '';
+            processUserCommand(val);
+        }
+
+        function runPresetCommand(cmd) {
+            processUserCommand(cmd);
+        }
+
+        function clearChatLog() {
+            document.getElementById('chatFeed').innerHTML = '';
+            chatHistory.length = 0;
+            appendChat('jarvis', 'Neural log cleared, boss.');
+        }
+
+        // =========================================================================
+        // 5. NATIVE ANDROID KOTLIN SOURCE CODE VAULT
+        // =========================================================================
+        const KOTLIN_CODE = {
+            systemController: `// JarvisSystemController.kt
+// Real Android 10–15 Hardware Controls: Screen Brightness, Wi-Fi/Mobile Data Panel, Flashlight, DND & Volume
+
+package com.stark.jarvis
+
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+
+class JarvisSystemController(private val context: Context) {
+
+    // 1. Set Exact Screen Brightness (0% - 100%)
+    fun setScreenBrightness(percent: Int) {
+        if (!Settings.System.canWrite(context)) {
+            // Prompts user once to grant "Modify System Settings" permission
+            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
+                data = Uri.parse("package:\${context.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            return
+        }
+        val clamped = percent.coerceIn(5, 100)
+        val androidValue = (clamped * 255) / 100
+        Settings.System.putInt(
+            context.contentResolver,
+            Settings.System.SCREEN_BRIGHTNESS_MODE,
+            Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+        )
+        Settings.System.putInt(
+            context.contentResolver,
+            Settings.System.SCREEN_BRIGHTNESS,
+            androidValue
+        )
+    }
+
+    // 2. Open Instant Android Connectivity Panel (Wi-Fi + 5G Mobile Data)
+    // Note: Android 10+ uses Settings.Panel for instant one-tap Wi-Fi & Mobile Data toggles
+    fun openInternetConnectivityPanel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val panelIntent = Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(panelIntent)
+        } else {
+            context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    // 3. Toggle Rear Flashlight / Torch
+    fun setFlashlight(enabled: Boolean) {
+        val camManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val cameraId = camManager.cameraIdList.firstOrNull() ?: return
+        camManager.setTorchMode(cameraId, enabled)
+    }
+
+    // 4. Adjust Media Volume (0% - 100%)
+    fun setMediaVolume(percent: Int) {
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val targetVol = (percent.coerceIn(0, 100) * maxVol) / 100
+        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, targetVol, AudioManager.FLAG_SHOW_UI)
+    }
+
+    // 5. Toggle Do Not Disturb (DND)
+    fun setDoNotDisturb(enabled: Boolean) {
+        val notifManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!notifManager.isNotificationPolicyAccessGranted) {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            return
+        }
+        val filter = if (enabled) NotificationManager.INTERRUPTION_FILTER_NONE
+                     else NotificationManager.INTERRUPTION_FILTER_ALL
+        notifManager.setInterruptionFilter(filter)
+    }
+}`,
+            mainActivity: `// JarvisAssistantActivity.kt
+// Connects SpeechRecognizer + Gemini 2.5 Flash Function Calling + JarvisSystemController
+
+package com.stark.jarvis
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.*
+import kotlinx.coroutines.launch
+
+class JarvisAssistantActivity : AppCompatActivity() {
+
+    private lateinit var systemController: JarvisSystemController
+    private val GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        systemController = JarvisSystemController(this)
+    }
+
+    fun handleVoiceDirective(userPrompt: String) {
+        val hardwareTool = defineFunction(
+            name = "control_hardware",
+            description = "Control screen brightness, Wi-Fi/Mobile data panel, flashlight, volume, or DND",
+            Schema.int("brightness", "Brightness 0 to 100", nullable = true),
+            Schema.bool("open_internet_panel", "Open Wi-Fi & 5G Mobile Data toggle panel", nullable = true),
+            Schema.bool("flashlight", "Turn flashlight ON or OFF", nullable = true),
+            Schema.int("volume", "Media volume 0 to 100", nullable = true),
+            Schema.bool("dnd", "Enable or disable Do Not Disturb", nullable = true)
+        )
+
+        val model = GenerativeModel(
+            modelName = "gemini-2.5-flash",
+            apiKey = GEMINI_API_KEY,
+            tools = listOf(Tool(listOf(hardwareTool)))
+        )
+
+        lifecycleScope.launch {
+            val response = model.generateContent(userPrompt)
+            val call = response.functionCalls.firstOrNull() ?: return@launch
+
+            call.args["brightness"]?.toIntOrNull()?.let { systemController.setScreenBrightness(it) }
+            if (call.args["open_internet_panel"]?.toBoolean() == true) {
+                systemController.openInternetConnectivityPanel()
+            }
+            call.args["flashlight"]?.toBooleanStrictOrNull()?.let { systemController.setFlashlight(it) }
+            call.args["volume"]?.toIntOrNull()?.let { systemController.setMediaVolume(it) }
+            call.args["dnd"]?.toBooleanStrictOrNull()?.let { systemController.setDoNotDisturb(it) }
+        }
+    }
+}`,
+            accessibility: `// JarvisAccessibilityService.kt
+// Performs automated taps on Quick Settings tiles (Mobile Data, Wi-Fi, Hotspot) & cross-app actions
+
+package com.stark.jarvis
+
+import android.accessibilityservice.AccessibilityService
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+
+class JarvisAccessibilityService : AccessibilityService() {
+
+    companion object {
+        var pendingQuickTileTarget: String? = null
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val targetLabel = pendingQuickTileTarget ?: return
+        val root = rootInActiveWindow ?: return
+
+        // Finds Quick Settings tile by label (e.g., "Mobile data", "Wi-Fi", "Hotspot") and taps it
+        val matchingNodes = root.findAccessibilityNodeInfosByText(targetLabel)
+        for (node in matchingNodes) {
+            if (node.isClickable) {
+                node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                pendingQuickTileTarget = null
+                break
+            } else if (node.parent?.isClickable == true) {
+                node.parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                pendingQuickTileTarget = null
+                break
+            }
+        }
+    }
+
+    override fun onInterrupt() {}
+}`,
+            manifest: `<!-- AndroidManifest.xml -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.stark.jarvis">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
+    <application
+        android:label="J.A.R.V.I.S."
+        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+
+        <activity
+            android:name=".JarvisAssistantActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".JarvisAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>`
+        };
+
+        let activeTab = 'systemController';
+
+        function openKotlinModal() {
+            const modal = document.getElementById('kotlinModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchCodeTab('systemController');
+        }
+
+        function closeKotlinModal() {
+            const modal = document.getElementById('kotlinModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchCodeTab(tab) {
+            activeTab = tab;
+            document.getElementById('kotlinCodeContainer').textContent = KOTLIN_CODE[tab];
+            ['systemController', 'mainActivity', 'accessibility', 'manifest'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-t-xl text-xs font-mono bg-teal-400/20 text-teal-300 border-t border-x border-teal-400/40 cursor-pointer'
+                    : 'px-3 py-1.5 rounded-t-xl text-xs font-mono bg-white/5 text-slate-400 hover:text-white cursor-pointer';
+            });
+        }
+
+        function copyKotlinCode() {
+            const ta = document.createElement('textarea');
+            ta.value = KOTLIN_CODE[activeTab];
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+
+            const label = document.getElementById('copyBtnText');
+            label.textContent = 'COPIED!';
+            showToast('KOTLIN COPIED', 'Ready to paste into Android Studio.');
+            setTimeout(() => label.textContent = 'COPY KOTLIN', 2000);
+        }
+
+        // Initial UI sync
+        syncAllHardwareUI();
+    </script>
+</body>
+</html>
